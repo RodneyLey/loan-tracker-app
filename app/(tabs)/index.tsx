@@ -1,21 +1,36 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import React, { useEffect, useState } from "react";
-import { ScrollView, StyleSheet, View } from "react-native";
+import { RefreshControl, ScrollView, StyleSheet, View } from "react-native";
 import { Button, Card, Text } from "react-native-paper";
 import { Loan } from "../../types/loan";
 
 export default function Dashboard() {
   const [loans, setLoans] = useState<Loan[]>([]);
   const router = useRouter();
+  const [refreshing, setRefreshing] = useState(false);
+
 
   useEffect(() => {
-    const fetchLoans = async () => {
-      const data = await AsyncStorage.getItem("loans");
-      if (data) setLoans(JSON.parse(data));
-    };
     fetchLoans();
   }, []);
+
+const fetchLoans = async () => {
+  setRefreshing(true);
+  try {
+    const data = await AsyncStorage.getItem("loans");
+    if (data) {
+      setLoans(JSON.parse(data));
+    } else {
+      setLoans([]); // clear if nothing found
+    }
+  } catch (e) {
+    console.error("Error fetching loans:", e);
+  } finally {
+    setRefreshing(false); // stop the spinner
+  }
+};
+
 
   const totalLoans = loans.reduce((sum, l) => sum + l.amount, 0);
   const totalRepayments = loans.reduce(
@@ -36,6 +51,10 @@ export default function Dashboard() {
 
   return (
     <ScrollView style={styles.container}>
+      refreshControl={
+    <RefreshControl refreshing={refreshing} onRefresh={fetchLoans} />
+     }
+      
       <Text style={styles.header}>Loan Tracker Dashboard</Text>
 
       {/* Summary Cards */}
@@ -43,20 +62,20 @@ export default function Dashboard() {
         <Card style={[styles.summaryCard, { backgroundColor: "#E6F4FE" }]}>
           <Card.Content>
             <Text style={styles.cardLabel}>Total Loans</Text>
-            <Text style={[styles.cardValue, { fontSize: 16 }]}>${totalLoans}</Text>
+            <Text style={[styles.cardValue, { fontSize: 16 }]}>Ksh {totalLoans}</Text>
 
           </Card.Content>
         </Card>
         <Card style={[styles.summaryCard, { backgroundColor: "#DFF6DD" }]}>
           <Card.Content>
             <Text style={styles.cardLabel}>Total Repaid</Text>
-            <Text style={[styles.cardValue, { fontSize: 16 }]}>${totalRepayments}</Text>
+            <Text style={[styles.cardValue, { fontSize: 16 }]}>ksh {totalRepayments}</Text>
           </Card.Content>
         </Card>
         <Card style={[styles.summaryCard, { backgroundColor: "#FFE6E6" }]}>
           <Card.Content>
             <Text style={styles.cardLabel}>Outstanding</Text>
-            <Text style={[styles.cardValue, { fontSize: 16 }]}>${outstanding}</Text>
+            <Text style={[styles.cardValue, { fontSize: 16 }]}>ksh {outstanding}</Text>
           </Card.Content>
         </Card>
       </View>
@@ -106,7 +125,7 @@ export default function Dashboard() {
                   </Text>
                 </View>
                 <View style={{ flex: 1, alignItems: "flex-end" }}>
-                  <Text>${balance}</Text>
+                  <Text>Ksh {balance}</Text>
                   {overdue && <Text style={{ color: "red", fontSize: 12 }}>Overdue</Text>}
                 </View>
               </Card.Content>

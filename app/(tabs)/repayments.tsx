@@ -64,7 +64,7 @@ export default function RepaymentsTab() {
       <Card style={styles.totalCard}>
         <Card.Content>
           <Text style={styles.totalText}>
-            Total Repayments Collected: ${totalCollected}
+            Total Repayments Collected:Ksh {totalCollected}
           </Text>
         </Card.Content>
       </Card>
@@ -94,11 +94,11 @@ export default function RepaymentsTab() {
                 <Card.Content style={styles.content}>
                   <View>
                     <Text>Borrower: {r.loanBorrower}</Text>
-                    <Text>Amount Paid: ${r.amount}</Text>
+                    <Text>Amount Paid:Ksh {r.amount}</Text>
                     <Text>Repayment Date: {new Date(r.date).toLocaleDateString()}</Text>
                   </View>
                   <View>
-                    <Text>Loan Balance: ${loanBalance}</Text>
+                    <Text>Loan Balance:Ksh {loanBalance}</Text>
                     <Text>Next Installment: {new Date(r.nextInstallmentDate).toLocaleDateString()}</Text>
                     {overdue && <Text style={styles.overdue}>Overdue</Text>}
                   </View>

@@ -44,7 +44,7 @@ export default function LoansScreen() {
               onPress={() => router.push({ pathname: "/loans/[id]", params: { id: loan.id } })}>
               <Card.Title title={loan.borrower} />
               <Card.Content>
-                <Text>Amount: ${loan.amount}</Text>
+                <Text>Amount: Ksh {loan.amount}</Text>
                 <Text>Date: {new Date(loan.date).toLocaleDateString()}</Text>
               </Card.Content>
             </Card>
